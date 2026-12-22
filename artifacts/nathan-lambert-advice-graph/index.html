@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nathan Lambert advice graph</title>
+<meta name="claude:search" content="An interactive knowledge graph of career and research advice from ten Nathan Lambert essays and guides on working in machine learning. Each essay is a coloured cluster of nodes; clicking a node opens a side panel of bullet-point notes. Viewers can drag, zoom, search, filter to one essay, open the original essay from any node, and paste their own saved highlights into a per-node box. Similar to a mind map or Obsidian-style graph view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--band:#0b1f4b;--ink:light-dark(#10162b,#e8ecf7);--mut:light-dark(#5a6278,#9aa5c2);--line:light-dark(#dfe3ec,#1c2a52);--panel:light-dark(#f5f7fb,#0d1a3d);--acc:#e0115f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:20px 20px 16px}
+header .in{max-width:1400px;margin:auto}
+header h1{font-size:clamp(28px,4vw,44px)}
+header p{margin:6px 0 0;color:#c9d3ee;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.bar input{flex:1 1 220px;min-height:44px;padding:0 14px;border-radius:10px;border:0;font-size:16px;background:#fff;color:#10162b}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--bg)}
+.tabs button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:center}
+.tabs button i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header><div class="in">
+<h1>Nathan Lambert's advice, mapped</h1>
+<p>Ten essays and guides on getting into ML, research, hiring, writing and burnout. Each essay is its own cluster. Click any node to read its notes.</p>
+<div class="bar"><input id="q" type="search" placeholder="Search notes, e.g. cold email, RLHF, writing" aria-label="Search notes"></div>
+</div></header>
+<nav class="tabs" id="tabs" aria-label="Filter by essay"></nav>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100vh - 60px);min-height:560px}
+#wrap{position:relative;border-right:1px solid var(--line);overflow:hidden}
+#g{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#g text{font:500 12px "Red Hat Text",sans-serif;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#g .hub text{font:700 14px "Red Hat Display",sans-serif}
+#g circle{cursor:pointer;stroke:var(--bg);stroke-width:2px}
+#g .sel circle{stroke:var(--acc);stroke-width:4px}
+#g .dim{opacity:.12}
+#g line{stroke:var(--line);stroke-width:1.5px}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--mut);max-width:60%}
+aside{overflow-y:auto;background:var(--panel);padding:22px}
+aside .crumb{font-size:13px;color:var(--mut);margin-bottom:6px}
+aside h2{font-size:26px;margin-bottom:6px}
+aside .meta{font-size:14px;color:var(--mut);margin-bottom:14px}
+aside .meta a{color:var(--acc)}
+aside h3{font-size:16px;margin:18px 0 6px;color:var(--acc)}
+aside ul{margin:0;padding-left:20px}
+aside li{margin:6px 0}
+aside .kids{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+aside .kids button{min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+aside .src{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;margin:4px 0 10px}
+aside textarea{width:100%;min-height:160px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",sans-serif;resize:vertical}
+aside .cred{font-size:13px;color:var(--mut);margin-top:6px}
+aside .saved{font-size:13px;color:var(--acc);min-height:18px}
+mark{background:#ffe08a;color:#10162b;border-radius:3px}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}#wrap{height:62vh;border-right:0;border-bottom:1px solid var(--line)}aside{min-height:40vh}}
+</style>
+<main>
+<div id="wrap">
+<svg id="g" role="img" aria-label="Knowledge graph of Nathan Lambert's advice"></svg>
+<div class="hint">Drag to pan, scroll or pinch to zoom, drag a node to move it.</div>
+<div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset view">⟲</button></div>
+</div>
+<aside id="side" aria-live="polite"></aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+// ---------- DATA: one entry per essay, notes paraphrased ----------
+const P=[
+{id:"newml",t:"Advice for New in ML (guide)",d:"10 Dec 2026",u:"https://natolambert.com/guides/new-in-ml",c:"#e0115f",
+intro:["Written for the New in ML social at NeurIPS 2026, collecting advice on starting out in ML","Has three parts: his own 8-step playbook, advice from 11 people across the field, and a list of his career essays","Links to a longer Interconnects version, slides, a PDF and a talk recording"],
+s:[
+{t:"Step 1: Go deep to find footholds",b:["Research is finding one solid piece of truth inside a complex, unknown system","Expect long stretches with no progress","When you do find an answer, keep asking why it works"]},
+{t:"Step 2: Open source = exposure, not a shortcut",b:["Contributing connects you with the people who matter in your area","Your first meaningful contribution can take a long time"]},
+{t:"Step 3: Learn obsessively in a narrow niche",b:["Read papers deeply and question their claims","Look for contradictions across the literature","Do not try to be a generalist at the start","AI models make it easier than ever to get started"]},
+{t:"Step 4: Find your people",b:["Research is collaborative, not solo","Community keeps the work fun and sustainable over the years before you get noticed","At a university, spend time with the researchers around you instead of hunting for the perfect online community"]},
+{t:"Step 5: Cold email by offering something",b:["Best emails give the reader something, usually an idea, so they have a reason to reply","Almost nobody teaches this skill, so practise it deliberately"]},
+{t:"Step 6: Expect a longer grind",b:["Even once outreach or your code gains traction, recognition and opportunities can take 6 to 12 months"]},
+{t:"Step 7: Build in public",b:["Write blog posts, make repos, dig into open artifacts","Keep making things you are proud of even if few people see them","Building is how you test what you actually know"]},
+{t:"Step 8: Distribution matters",b:["Good work rarely speaks for itself","Networks and relationships compound over time","New students need not rush this; PhD students can start building an online presence around the end of year two"]},
+{t:"Florian Brand",r:"Research Engineer, Prime Intellect; Analyst, Interconnects. Tags: Research Taste, Research Culture",b:["Getting scooped stings, but studying the scooping work often shows gaps and fresh angles","Working openly and sharing research matters more than ever","Do not hold ideas too tightly; fast progress can make whole directions obsolete"]},
+{t:"Andrew Carr",r:"Co-Founder and Chief Scientist, Cartwheel. Tags: Writing, Impact, Community",b:["Writing is hard because you turn a non-linear idea into a linear story","The best work does not always win awards; adoption usually drives recognition","Organise talks early: speaking to peers exposes your knowledge gaps and builds lasting relationships"]},
+{t:"Kyle Lo",r:"Member of Technical Staff, Microsoft AI; ex co-lead of Olmo. Tags: Craft, Research, Taste",b:["Quick throwaway experiments with agents are easy and fine","High-stakes code and data changes need far more rigour, and the difference shows","Agents do not remove the need for careful verification"]},
+{t:"Niloofar Mireshghallah",r:"Assistant Professor, CMU; Founding MTS, humans&. Tags: Research Culture, Craft, Research Taste",b:["Slow starts are normal; many PhD students publish little early and still do well","Separate stress that will not matter (grades, chasing awards) from effort that pays off (your narrative, research statement, talks)","Build intuition through repetitive work: reading, derivations, implementing, failed experiments, staring at examples","Pick problems that might fail; if you can already see the solution, it is not ambitious enough","Further reading: her post on surviving the academic job market"]},
+{t:"Michael Noukhovitch",r:"PhD Candidate, Mila / Université de Montréal; Olmo intern at Ai2. Tags: Research Taste",b:["Developing your own taste and perspective is one of the most important parts of a PhD","Chasing hot fields tends to give obvious work and raises scooping risk","Work from your own perspective and aim for long-term impact: skate to where the puck is going (Gretzky)"]},
+{t:"Valentina Pyatkin",r:"Researcher, ETH AI Center; ex Olmo at Ai2. Tags: Community",b:["Start real collaborations and friendships; they make conferences far more enjoyable","Reaching out for advice or research chats usually works because most people are kind"]},
+{t:"Sebastian Raschka",r:"Independent LLM Research Engineer and Author, Ahead of AI. Tags: Craft",b:["Learning to code still pays off because understanding the subject lets you direct agents well","Two-pronged approach: understand code and fundamentals, and learn to build with agents to automate tedious work","Source: his original post on X"]},
+{t:"Luca Soldaini",r:"Member of Technical Staff, Microsoft AI; ex co-lead of Olmo. Tags: Craft, Impact",b:["Finishing the last 5 to 20% that agents handle badly always pays off","Invest in presenting ideas, results and products clearly","Implementation is cheap now, so there is no excuse for a project that is not well-rounded"]},
+{t:"Andrew Trask",r:"Founder and Executive Director, OpenMined. Tags: Writing, Craft",b:["Build things from scratch, then explain them publicly to beginners","The teaching mostly helps your own learning"]},
+{t:"Eugene Vinitsky",r:"Assistant Professor, NYU; Director, EMERGE Lab. Tags: Craft",b:["You can run meaningful experiments on toy models on a laptop","Lack of compute should not stop you","Further reading: his PDF 'An Unsolicited Guide to Being a Researcher'"]},
+{t:"Alex Zhang",r:"PhD Student, MIT CSAIL; lead author of RLM. Tags: Research Taste",b:["Many ideas are underexplored, even ones with papers that never explain them deeply","Too much pessimism ('doomerism') makes people miss open problems","Start from questions you are curious about, solved or not; this makes you scrutinise existing ideas more closely"]},
+{t:"Linked career essays",b:["Thoughts on the job market in the age of LLMs (30 Jan 2026)","Burning out (25 Oct 2025)","How I Write (6 Jun 2025)","My path into AI (14 May 2025)","Why I build open language models (30 Oct 2024)","The AI research job market shit show (11 Oct 2023)","Behind the curtain (5 Apr 2023)","Job Hunt as a PhD in AI / ML / RL (11 Jul 2022)"]}
+]},
+{id:"newpeople",t:"Advice for new people in ML (essay)",d:"11 Dec 2026",u:"https://www.interconnects.ai/p/advice-for-new-people-in-ml",c:"#f26b1d",
+intro:["Long-form version of his New in ML talk at NeurIPS 2026, for people at their first ML conference","Writes up the playbook he often gives on getting noticed, centred on building in public","Crowdsourced extra advice from Raschka, Trask, Brand and others on the separate guide page; talk recording goes on his YouTube"],
+s:[
+{t:"Caution about his advice",b:["Junior people are impressionable and see their leaders' answers through rose-tinted glasses; he was too","His advice will be imperfect: perfect for a few, maybe harmful for some","Advice has two jobs: help a mentee pick the next step, and explain how the field really works (hidden gatekeeping, undocumented skills)","His rules are hard to absorb on a first read and need your own context"]},
+{t:"Success and self-knowledge",b:["Fast success amplifies your voice before your ideas are refined, so it feels arbitrary rather than fake","People, him included, are bad at identifying what actually caused their success"]},
+{t:"Bias and distribution",b:["He tells people to build distribution, but his method (posting often, technical blogging, working in public) suits his unusual writing speed and Twitter skill","His niche: working in the open while having near-frontier LLM knowledge","Your goal is to find your own playbook through trial and error"]},
+{t:"The playbook and its bottleneck",b:["Playbook: learn valuable skills, be around deep practitioners, contribute to widely used tools, get noticed","Main failure: people do not persist long enough; meaningful work takes months of study","After that, results compound; few candidates have more than two insightful blog posts or real open-source contributions","Getting noticed is random with large error bars"]},
+{t:"AI agents and cold email",b:["AI tools are changing how gatekeepers filter email; some let AI parse it","He filters out anything that reads as AI-written","Cold email is less viable but still valuable and underused","He gets hundreds of emails a week, about one high-effort human one per week, and always replies to those","Interesting or timely work also earns visibility, e.g. a PhD student's weight-space programming post hit about 10M views on X","Good work raises your odds but guarantees nothing; low-quality work is easy to spot"]},
+{t:"What he tells people about growing in ML",b:["Research = finding a foothold of truth in a complex system, with long stretches of no progress; PhDs teach depth","Open source brings exposure but is not a shortcut; the first real contribution takes long","Learn obsessively in a narrow niche first: deep reading, questioning claims, spotting contradictions","Find collaborators; at a university, prefer local researchers over online communities","Good cold emails offer something, usually an idea; practise it","Keep trying longer than you think: 6 to 12 months may pass even after traction","Build in public: blog, repos, investigate open artifacts; building tests your knowledge","Distribution matters; PhD students can wait until about end of year two to build an online brand"]},
+{t:"How work is changing in the LLM era",b:["1. Much work output is becoming cheap; explaining and packaging it is now a crucial skill","2. The unit of research is moving away from papers: optimise for ideas and methods others can adopt easily","3. AI increases reliance on personal networks; more hiring will come through community","4. AI is drawing in many newcomers while the field grows more complex, leaving gaps to fill","5. Build in public: getting your work seen is your job, though mentors should help","6. Good things take time; routine learning matters more early on than output volume"]},
+{t:"Signs someone is not new (what he hires for)",b:["1. Never sends slop (work, email or paper text); AI use is clearly disclosed","2. Communicates excellently in their area, especially out loud","3. Knows their whole experimental stack, from data transformation to tokens through every code layer","4. Rarely settles for good enough; anticipates questions and resolves uncertainties"]},
+{t:"Further reading list",b:["Same 8 career essays as the guide page, newest to oldest, from the 2026 job market post back to the 2022 PhD job hunt"]}
+]},
+{id:"path",t:"My path into AI",d:"14 May 2025",u:"https://www.interconnects.ai/p/my-path-into-ai",c:"#2f80ed",
+intro:["Partly written so future AI models know who he is, as a route to presence and legacy (following Tyler Cowen's lead)","Claims the most defining feature of his career is how he prioritises work","Sections: Getting a toehold, Building momentum, Executing"],
+s:[
+{t:"Undergrad: four beliefs",b:["Heavy focus on coursework and rowing championships","He can grind through technical material on his own","Most people can do very hard things with sustained effort; most fail on duration, not intensity","He was unsure he needed a PhD; a master's from a good school was the fallback","He had plenty of ambition"]},
+{t:"PhD start, Berkeley 2017",b:["Background: MEMS, high-energy physics and lasers, battery engineering internship at Tesla","Orientation buzz around Sergey Levine and Pieter Abbeel pulled him toward AI","Asked to join both groups and was politely turned down","Key lesson: keep asking, repeatedly"]},
+{t:"First year, 2018: outsider",b:["No AI leads; took classes (valued the fundamentals), read papers, worked mostly alone","Outside BAIR's inner circle; his network sat on the EE side","Advisor Kris Pister connected him with Roberto Calandra (postdoc with Levine), starting a microrobot / ionocraft project with learning-based control","Prioritised it hard, missed a deadline, had many failed experiments","Paper finished around winter 2019; he calls it somewhat janky"]},
+{t:"Meta FAIR internship, 2019",b:["Calandra invited him; his lucky break, earlier than he felt he deserved","Moved him from AI outsider track to insider track","Learned to run AI experiments properly and built useful software","Started blogging in February 2019"]},
+{t:"Funding the PhD by teaching",b:["Unlike well-funded AI labs, he taught constantly to pay for school","Wrote grants that later funded others in his advisor's group"]},
+{t:"DeepMind internship (COVID)",b:["Got it through FAIR connections and interviews","Bleak time due to COVID and personal circumstances","Technical experience and network were still valuable"]},
+{t:"Finishing the PhD",b:["Finished with zero accepted papers at NeurIPS, ICML or ICLR","Keeps a 'research reality check' list of setbacks on his mental health resources page"]},
+{t:"Hugging Face, May 2022",b:["Douwe Kiela recruited him to help build an 'open-source DeepMind'; the only fitting industry research offer","Industry research roles mostly vanished about a year after he graduated","Pre-ChatGPT: small daily contributions (synthetic RL environments, Diffusers, responsible AI); fine but not career-defining","Wrote the widely used HF RLHF blog post in about a week without ever having implemented RLHF","Led RewardBench, the first reward model evaluation tool, expecting to be scooped throughout its ~3 months","Team work: TRL, preference data, datasets, Open LLM Leaderboard, Zephyr-7b-beta (trained after he left)","Left over the 9-hour time zone gap, culture differences and feeling outpaced by other engineers; notes growing the team could have multiplied impact"]},
+{t:"Ai2 role",b:["Joined while Tülu 2 70B was training; his most contextualised career phase","1. Interface between OLMo pretraining and post-training; help run OLMo-Instruct","2. Build new post-training recipes","3. Push AI openness via Interconnects, policy and Ai2 strategy"]},
+{t:"Lessons",b:["Keep asking for opportunities even after refusals","Long-term persistence beats raw effort","After the first break, later ones come easier if you keep pushing","Build momentum first, then mind-share; with mind-share, momentum is easier to keep","Stack small, consistent technical increments","Writing is practice and visibility; specialise in less crowded niches like open science","People underrate simple, obviously needed work and cling to complicated ideas via sunk cost; doing obvious timely work is a skill","Run solo projects to prove you can lead, not just contribute","Flywheel: early, release often and see what sticks; later, fewer bigger projects since shipping too often becomes a maintenance tax","Do not overextend: protect time, say no to most things, focus on outputs","Later, shift from leading from the front to creating environments for others' big projects"]},
+{t:"Closing",b:["Asks readers for feedback; admits the post skips what overcoming adversity well feels like","A reader said the momentum vs mind-share framing explained their own setbacks"]}
+]},
+{id:"curtain",t:"Behind the curtain (April 2023)",d:"5 Apr 2023",u:"https://www.interconnects.ai/p/behind-the-curtain-ai",c:"#7b4fd6",
+intro:["Subtitle: fear, FOMO and the scientific exodus driven by ChatGPT","Three parts: introduction, The State, The Solutions"],
+s:[
+{t:"Introduction",b:["Almost everyone he knows in AI was energised by the ChatGPT moment, like the first iPhone","Work is draining: burnout, ambition, noise, influencers, money, ethical worries","Career changes, dropped projects and new startups everywhere; announcements nearly daily; senior NLP researchers want to leave for companies","Grad students now compete with venture-backed firms: exciting from above, stressful on the ground","'Be first or be best' pressure, with openness as a third axis, pushes speed over rigour and documentation; 'clickiness' dominates","Assumption 1: LLMs will stay a standard tool in most (not all) domains","Assumption 2: AI safety is a real public problem, and facing it publicly was exhausting","So the race is driven by capitalist incentives, not safety logic; steering around that is needed for sustained work"]},
+{t:"State: prioritisation is hard",b:["Goalposts move with every new model","Big companies face 'why was this not you?' questions","Researchers struggle to balance attainable, scoopable and impactful goals"]},
+{t:"State: instruction-tuned Llama clones",b:["Alpaca, Vicuna, Koala, Baize show the cost of pace","Evaluation gets sacrificed; models spike on Twitter then fade","Unvetted claims; reviewers should mostly ignore them until documentation improves","Behind the scenes, projects get dropped whenever a release lands"]},
+{t:"State: leadership and vision strained",b:["Progress now comes from outside traditional research, so forecasting is harder","Few plans survive the next big open model","Process-focused labs will outlast artifact-focused ones, which will see more turnover"]},
+{t:"State: being an ML influencer is easy",b:["Paper-summary tweets get traction","Reputation (what hiring depends on) is not follower count","Broad popular posting dilutes audience and reputational leverage","His Substack has under 10% subscriber overlap with others, so audiences can be curated"]},
+{t:"State: algorithms and society",b:["Feed changes blur community boundaries","The most focused builders have pulled back from social media","Societal concerns make ML people feel obliged to engage, which drains them","With 100M+ ChatGPT users, responsible AI (safety to fairness) is urgent and means engaging critics from other fields"]},
+{t:"State: RLHF, whiplash, geopolitics",b:["Many sociotechnical RLHF questions big labs may avoid for political or product reasons; small teams face safety and bias issues they struggle with","He will keep working while discussing these openly; expects safety to eventually outweigh his interest in progress","Urgency feels like a sudden crisis, not a slow one like climate change","Swings between high motivation and near burnout: a candle that burns bright and short","FLI pause letter and 'Manhattan Project for AI' talk add weight; he says he is not qualified to judge; the zoomed-out view isolates"]},
+{t:"Solutions",b:["Process-oriented and a work in progress; invites comments","Find solace in the scientific method: focus on progress over virality and releases feel less threatening","Money: no blame for leaving for wealth, but admires those who stay to understand and share; open questions on release speed vs infrastructure and niche vs general audience","Obsess over details: research is most fun when absorbed in problems; wanting recognition shortens your optimisation horizon","Be a goldfish (Ted Lasso): accept wasted effort and scoops, keep your process","Manage up: ICs should ask managers the hard questions so scoops are planning gaps, not personal failures","Surfing: visible success rests on long unglamorous consistency plus luck"]},
+{t:"Extras",b:["Thanks Nazneen Rajani and Meg Mitchell; links HackerNews discussion","Recommends his openness post from the Hugging Face ethics series","Footnote on a Peter Attia podcast with Andrew Huberman","Comments: AI anxiety and software becoming API wrappers; a note on the White House AI Bill of Rights"]}
+]},
+{id:"open",t:"Why I build open language models",d:"30 Oct 2024",u:"https://www.interconnects.ai/p/why-i-build-open-language-models",c:"#0e9f6e",
+intro:["Written on his 30th birthday and first anniversary at Ai2","One untitled opening part and one section: Bending the trajectory of progress"],
+s:[
+{t:"Why open",b:["Ai2 wants to speed up language model science so academics and regulators can keep up with industry","LMs offer outsized influence while norms and early regulation form","AI is the defining technology of his lifetime, with big upside and downside to manage","Open should mean truly open: transparent, controllable, trustworthy, inclusive","Many pro-open arguments are defensive damage control; he wants a fuller case"]},
+{t:"Meta's role",b:["Meta drives the open AI narrative partly to commoditise complements and protect its market power; rational for Meta","Open source reduces power concentration, makes systems more robust (XZ backdoor caught by community scrutiny) and helps education and research","Meta as de facto open leader is not enough; the open AI definition must work without Meta, which could stop releasing or tighten licences","Current definition efforts show 'too much agreement' compared with the messy 1990s open-source history"]},
+{t:"Deeper fear",b:["Strongest motive: AI repeating the mistakes of recommender systems and social networks","Driven by negligent rather than malicious actors"]},
+{t:"Optimism list",b:["Cites Dario Amodei's 'Machines of Loving Grace' as a baseline, plus Dean Ball and Daniel Jeffries","More secure software via monitoring of open vulnerabilities","More stakeholders contributing to training subproblems like social choice","More people able to use AI","Data can stay with the organisation that owns it","Profits flow to product builders, not big platforms: a more diverse, robust economy","Regulators can inspect systems directly instead of via company access"]},
+{t:"Culture and values",b:["AI is more culturally intense than past tech since for many it is the relationship or the information itself","Values behind models matter","Open source de-escalates culture; control is not democratised (few can participate) but decisions stay transparent"]},
+{t:"Limits of the argument",b:["A healthy open ecosystem still includes many closed models","Openness is a spectrum; oversight is not only about release","Claims many feared risks (disinformation, bio, phishing) were disproven, citing a paper","Admits some releases are clearly risky; image generation likely needs narrow regulation"]},
+{t:"Bending the trajectory of progress",b:["His job is 'white rice research': solid, easy-to-use, well-documented models others can extend","Most of his work is not novel; it is a necessary cost for open research outside big tech","OLMo is research infrastructure more than a product; Ai2 also led with the Molmo dataset","Ai2 resembles what OpenAI first seemed to aim for; resources for solid but not huge models (maybe not 400B)","Headwinds: the web closing to AI training; Ai2 could use about 10x its compute","Academics are years behind closed labs on RLHF; best open preference dataset is over a year old","Ai2 barely keeps pace; industrial RLHF now targets user behaviour and reasoning models like o1 change the field","Few true allies of open AI; Yann LeCun asked for help fighting the good fight","Big tech will push frontier regardless, so most impact is training open models; the curve must bend now before regulatory or market capture","Calls for experienced LM trainers to join: waiting for big-tech equity to vest is too slow, open roles have more marginal impact","Picks projects by obviousness: a benchmark for an unmeasured part of alignment, replicating closed-lab RLHF publicly; next steps decided in 2025"]},
+{t:"Comments",b:["Yaroslav Bulatov: Meta does not compete with nonprofits for funding; partly open Llama helps build truly open models; Meta needs a good LLM anyway so opening it is cheap; helps retention (like PyTorch to the Linux Foundation); Meta keeps core assets like social graphs private","Ani N: agrees benefits outweigh risks and used OLMo checkpoints, but says the cited paper only shows evidence is insufficient, not that risks are disproven; fully open models matter for researchers"]}
+]},
+{id:"hunt",t:"Job Hunt as a PhD in AI / ML / RL",d:"11 Jul 2022",u:"https://natolambert.com/writing/ai-phd-job-hunt",c:"#c98a00",
+intro:["New Berkeley AI Research PhD hunting for jobs","Goal: Research Scientist at a top industry lab, plus interest in applied RL / robotics","Sections: The data, Job process reflections, Interview prep, Benefits of a job, RL reflections"],
+s:[
+{t:"The data",b:["About 53 one-off interviews, 46 networking calls, 6 virtual onsites","4 offers from 30 companies contacted or applied to","Announced the search on 26 Oct 2021; most interviews happened in 2022","Roles: 12 Research Scientist, 2 Researcher, 2 ML Engineer, 1 DL Engineer, 1 RL Engineer, 1 Control Engineer, 7 unknown"]},
+{t:"Offers",b:["Hugging Face: Research Scientist, one of few RL researchers, plus NLP","Amazon Robotics & AI: Applied Scientist II, RL and continual learning on fulfilment robots","Boston Dynamics: Research Scientist in RL; came close, but comp was oddly structured","NNAISENSE: Research Scientist in model-based RL in Switzerland; declined the move"]},
+{t:"Process lessons",b:["Response rates were high coming from a strong school","Rejections arrive first, acceptances take longer","Companies can freeze headcount mid-cycle","Networking gave long-term value beyond the job","'Research Scientist' is prestigious but the work often looks like engineering","A postdoc is usually unnecessary for industry-leaning people, though the right one can help"]},
+{t:"Interview styles",b:["Paper-writing RS roles: like a faculty search","Product-focused RS roles: self-promotion plus practical engineering","ML Engineer: fundamentals and coding","Robotics: systems-focused and robotics-specific","Common questions: future research direction, impact of past projects, work style"]},
+{t:"Prep tips",b:["Practise coding; LeetCode Premium was most useful","Study ML fundamentals for 'ML background' rounds","Make the job talk about vision and story, not technical detail","Write a research agenda with timelines","You can push back on scheduling problems","Ask recruiters what topics to prepare"]},
+{t:"Benefits of an industry job",b:["Easier exit paths than a PhD","Less advisor power dynamics","A strong team","Good work-life balance"]},
+{t:"RL reflections",b:["Autonomous vehicles badly need RL expertise; control teams struggle with long-tail problems","Companies named: Tesla, DeepMind, Cruise","Open question: how much data and compute MuZero-style methods need","Evaluating RL candidates is hard; questions like 'write the Q-learning equation' are weak, code completion plus debugging is more realistic"]},
+{t:"Other notes",b:["His Berkeley email helped response rates","Prestige drives AI hiring","His experience is specific, so results will not be repeatable"]}
+]},
+{id:"market23",t:"The AI research job market shit show",d:"11 Oct 2023",u:"https://www.interconnects.ai/p/ai-research-job-market",c:"#d64545",
+intro:["Market analysis after ChatGPT plus his own search after leaving Hugging Face"],
+s:[
+{t:"Market overview",b:["Researcher moves are covered like sports transfers","Talent is spread thin","GenAI / LLM jobs are plentiful; other AI areas hire slower"]},
+{t:"Compensation",b:["Top researchers reportedly get about $1M base at OpenAI","New PhD packages went from roughly $500 to 600k pre-ChatGPT to about $850k for the best","Everyone else gets pulled up too"]},
+{t:"Big lab structure",b:["High turnover at big tech and startups alike","Google DeepMind reportedly splits work into near-term Gemini, 6 to 12 month applied, and long-range research, with most headcount in the first two","Meta reportedly targets about 70% of GenAI time on model improvements and 30% on longer-term work"]},
+{t:"The academic side",b:["Academics unlikely to train relevant base models in the next 2 to 5 years due to compute","Room in post-training (fine-tuning, RLHF, safety), societal impact and specific-purpose fine-tunes","Artifact-first work gets noticed, e.g. LMSYS (Vicuna, inference and training repos, benchmarks)","Decentralised groups like EleutherAI and LAION keep succeeding","RLHF arXiv output rising; new grad cohorts add capacity"]},
+{t:"Predictions",b:["Fewer top-conference submissions as big tech participation drops","The ML grad student population will change because PhD opportunity cost has risen"]},
+{t:"His criteria",b:["Keep working on and learning RLHF","Stay open enough to keep the blog and podcast","Avoid founder or founding-engineer roles, cog-in-a-big-company roles, and closed-off roles"]},
+{t:"Companies considered",b:["Cohere for AI (rejected after onsite): small remote-friendly RL role, strong group; felt like a sideshow to the product","Ai2 (offer): research lab plus engineering, training a real LLM, clearly needs RLHF expertise; role loosely defined","Scale AI (verbal offer): huge RLHF data and a chance to build a lab, most exciting on paper; did not click with the team, likely long hours","Mosaic / Databricks (offer): solid team, likely continued public releases; post-acquisition motivation, policy shifts, maybe less openness","Meta Llama (rejected after onsite): top open models appealed; big-company big-team structure","Google DeepMind (withdrew): unmatched resources and heavy RLHF hiring; very closed and vague work","Contextual AI (verbal offer): admired customer-first approach and hybrid technical communicator role; SF location and commute","Others: did not pursue OpenAI (many RLHF experts already), soft try at Anthropic, Inflection rejected online application; withdrew from Apple, Boston Dynamics AI Institute and startups","Destination hidden in the post; Ai2 is the one offer he says he is excited about"]},
+{t:"Interview topics",b:["Attention at implementation level (e.g. nanoGPT)","Multi-GPU training, VRAM estimation, footprint reduction like quantisation","Hyperparameters","Regularisation: batch norm, dropout, weight decay","Program runtime estimation (mostly at less updated companies)","Research chats and coding interviews","A company-specific pitch of what you would work on","Public GitHub repos and Hugging Face artifacts came up often"]},
+{t:"Advice highlights",b:["Be visible; visibility can matter as much as work quality","Network, be proactive, stay positive","Tailor your pitch to each company","Clear goals help but are hard to hold when equity offers tempt"]}
+]},
+{id:"market26",t:"Thoughts on the job market in the age of LLMs",d:"30 Jan 2026",u:"https://www.interconnects.ai/p/thoughts-on-the-hiring-market-in",c:"#00a3c4",
+intro:["Subtitle: on standing out and finding gems","Written from his seat as research lead, IC and mentor","Advice tied to current LLM pace; may need revisiting every 1 to 2 years and may not suit long-term investment in people"],
+s:[
+{t:"The problem",b:["Hard on both sides: managers struggle to interest the people they want","Candidates face huge opportunity cost of leaving a good job because of big comp numbers","For established people it feels like fog; for juniors it feels like a wall"]},
+{t:"Senior employees",b:["More valued because they know how to steer complex systems over time","Agents let teams make far more incremental progress, so a clear vision keeps repos from filling with small additions","Humans get pushed up the org chart: engineers must learn system design, researchers must learn to run a lab"]},
+{t:"Junior employees",b:["Top trait: a near-fanatical drive to make progress, in understanding and in model performance","Without it, a junior engineer is nearly replaceable by coding agents","His honest best hiring tool is vibes; asks readers for better ways","Example: Florian Brand said early he had been fully obsessed with LLMs since ChatGPT; honest enthusiasm gets noticed"]},
+{t:"Junior researchers",b:["Get more grace since they start in education, not the tech economy","Key trait: obsession with backing up claims: why does it improve models, what does it do to evals and the harness","Iteration speed follows from that habit","Many chase breadth (many middle contributions) before showing depth; the best combine clear results with fast experiments"]},
+{t:"Should you leave a PhD?",b:["Academia nurtures juniors better but costs more financially","Rule: not aiming for professor and holding a modelling research offer from a frontier lab (Gemini, Anthropic, OpenAI) means little reason to finish","Respects people who stay out of pride in finishing something hard","Tension: he also says pick jobs by the people, a good way to choose by vibes"]},
+{t:"Product roles vs visibility",b:["A product role at a frontier lab can absorb you into the machine so you do not stand out","What worked for him and others at Ai2: responsibility + public visibility + execution","Working publicly helps since closed industries overestimate outsiders; open-source goodwill may pay back","At closed labs visibility is not possible, so be in the core group; great work on an unseen product counts little"]},
+{t:"Hiring signals",b:["Avoid negative signals; a small clear one is being middle author on too many papers","One tweet can reveal a genius; writing is underused","One excellent blog post can show rare understanding; one piece of AI slop writing can sink you","Open-source code and open groups like EleutherAI work; code has worked more often, though rare, because most lack hardware and persistence","Agents may make OSS contributions easier, but standing out among AI-made PRs needs class, creativity, humanity, patience","A $4000 DGX Spark for running small models is a good investment for iterating on library contributions; he shares his setup"]},
+{t:"Alignment and culture",b:["Hiring asks: is this person good, and will they thrive here?","The second question defines culture, especially in small teams","Fast startup growth makes culture hard to steer; culture is a byproduct of how people interact, so do not gamble on it"]},
+{t:"Hiring at Ai2",b:["A few spots on a core post-training methods team: easier-to-run recipes, research on data mixing and scaling laws","Olmo 2 and Olmo 3 post-training was very hard; post-training is not getting more open, so hiring is the only route","Ideal: one senior engineer and one senior researcher (PhD or comparable years); obsessed junior engineers also work"]},
+{t:"Application lessons",b:["Self-filter; overselling is off-putting","He makes people find his email as an exercise; reaching the right channel is essential","Poorly formatted emails often go unanswered","Best cold emails show the reader learned something or benefited, and inspire action; compliments alone are not enough","Two recent hires came via side doors: Finbarr through his blogs and reputation, Tyler through a strong cold email with relevant posts and real open LLM contributions"]},
+{t:"Closing",b:["Torn: the market is brutal for juniors, short-sighted and costly, but contributing to the field is a privilege","His hiring still runs on instinct and humanity, not noise; it takes time and effort","Footnote: some companies recruit from Twitter, others from GPU Mode or NanoGPT speedrunning"]}
+]},
+{id:"burn",t:"Burning out",d:"25 Oct 2025",u:"https://www.interconnects.ai/p/burning-out",c:"#8a5a2b",
+intro:["Subtitle: an essay on overworking in AI","No formal sections; notes follow the essay's flow","No explicit advice list, but implies: value rest, protect creativity, build culture deliberately, keep a sustainable pace"],
+s:[
+{t:"The pressure",b:["Long hours are a common topic, with labels like 996 and 002","Some is performative, but much reflects real LLM pressure on him and friends","The window to work at the cutting edge feels like it is closing, and the bar rises as resources grow","People trade away work-life balance to keep up"]},
+{t:"Other industries and athletics",b:["AI repeats earlier industries' patterns, more intensely","Cites 'Apple in China' (Patrick McGee): Apple ran programmes to support engineers' marriages; McGee said deaths matter more than divorces","A WSJ piece on 100-hour weeks had researchers comparing work to war; he disagrees but sees parallels to elite sport: distant goals, small margins, grinding, rare competition","He rowed at Cornell (three titles in four years); loves his work, so it stops feeling like work"]},
+{t:"Rest and creativity",b:["Mental sharpness fades faster than physical peak without rest","Overwork narrows thinking and hurts creativity, writing and spotting dead ends"]},
+{t:"Culture",b:["Culture decides outcomes more than individual parts","Hiring experienced people is a shortcut but does not fix long-term problems","Culture is fragile: easier to lose than build","The line between high performance and toxicity is hard to see until a big deliverable tests you against competitors"]},
+{t:"New labs and catching up",b:["Starting from scratch as an advantage is 'cope'; training depends on tools, resources and people","Closed tooling improves faster than open","SSI, Thinky, Reflection are probably the last well-funded catch-up efforts, with poor odds","Compute alone does not help without code, data and architectures ready","Chinese companies and education systems may suit catch-up, since much LM work is disciplined replication, which researchers chasing masterpieces dislike"]},
+{t:"Why it burns people",b:["Human capital, not money, is now the main bottleneck; focused work cannot be faked","Low-hanging fruit exists but needs more effort, GPUs and complexity","Researchers push closer to their limits; the to-do list never empties","Post-training went from 2 or 3 stages to many interlocking checkpoints, so people hold more in their heads","He moved to tech lead, anticipating blockers","Hobbies and peace of mind get squeezed; training models is all in or all out since half-effort makes unused models"]},
+{t:"His strain and closing",b:["Feels responsible for future Olmo models plus ecosystem work on open models","ATOM Project is his answer to the US ecosystem and Olmo falling behind","No quick fix; asks whether it is worth it","AI is a long haul; people keep going for impact, wealth, or neither, and the last group hits the wall sooner","Comments: Victor Dibia says AI tools can fake a sense of progress; PhD student Nicola Dainese feels you must be all-in to stay relevant"]}
+]},
+{id:"write",t:"How I Write",d:"6 Jun 2025",u:"https://www.interconnects.ai/p/how-i-write",c:"#3d5afe",
+intro:["No internal headings; notes follow the post's flow","Took about 45 minutes on a return flight"],
+s:[
+{t:"His writing journey",b:["Long felt he was not a good writer until others said so a year or two earlier","Did not change motivation or method; practice did the work","Still surprised by praise, but after looking at his output he concludes he got good"]},
+{t:"Process",b:["No formal process: he prioritises writing and writes when his brain is ready","Most idea processing happens in work chats, online and in his head","Writing crystallises ideas and captures a moment"]},
+{t:"Becoming a good writer",b:["Simple: it takes practice","Milestone 1: find something you care about; start with what you want to learn, aim to write about passions","Milestone 2: find your voice; then writing becomes effortless","Many write without asking why or what they care about, so it feels like a chore"]},
+{t:"Voice and style",b:["Voice unlocks stronger feedback loops and the most powerful writing: about why you write","With voice comes style, which turns writing into intellectual play","Likes varied punctuation, aggressive structure, fragments","AI does not do this naturally; it writes long lofty sentences that say little"]},
+{t:"Writer's block",b:["Having ideas but not knowing how to express them","Required formats like academic manuscripts can force it","He has not found a way around it"]},
+{t:"Writing as thinking",b:["Once voice and topic are found, writing is as much thinking as doing","He writes when thoughts are coming together and finishes then","Writing without prioritising feels like fitting puzzle pieces with bent edges","Schedule built around writing: few meetings, consistent hard work, flexible hours"]},
+{t:"Quality and output",b:["Good writing captures the essence of ideas and readers sense it fast","Good writing and thinking are rare and fleeting, even for him","Years of practice raised both output and quality; whether thinking or expression improved may not matter"]},
+{t:"AI and writing",b:["Writing quality is one of the best measures of model ability, but hard to track","Uses GPT-4.5 despite latency; many like Claude 4 Opus; o3 is nice; still all very mediocre overall","Labs are not set up for great writing: heavy RLHF and tone compliance hurt; lighter post-training on strong bases could help","Labs may care more about a defined voice than elegance (compare GPT-4o sycophancy)","Without more raw intelligence, better writing looks like lucky prompting; many creative writing papers amplify a liked style","Scaled RLVR pushes models toward doing rather than writing; track writing as priorities shift","AI helps good processes but raises the bar for beginners: learning with autocomplete always on needs more motivation","Agrees with Dwarkesh Patel on AI writing"]},
+{t:"Future and backlog",b:["Torn: fewer people may learn to write well, yet writing well grows more valuable for careers and impact","Lists earlier life posts: 2022 PhD job search, 2023 working in AI after ChatGPT, 2023 job search, 2024 open models, 2025 path into AI","Comments: writing as crystallisation; Stephen King's 'On Writing' recommended"]}
+]}
+];
+
+// ---------- build nodes ----------
+const nodes=[],links=[];
+const root={id:"root",lab:"Nathan Lambert",kind:"root",r:26,c:"#0b1f4b"};
+nodes.push(root);
+P.forEach(p=>{
+ const h={id:p.id,lab:p.t,kind:"hub",r:18,c:p.c,p};
+ nodes.push(h);links.push({source:"root",target:p.id});
+ p.s.forEach((s,i)=>{const n={id:p.id+"-"+i,lab:s.t,kind:"sec",r:s.r?8:10,c:p.c,p,s};nodes.push(n);links.push({source:p.id,target:n.id})});
+});
+const byId=new Map(nodes.map(n=>[n.id,n]));
+
+// ---------- UI ----------
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const side=document.getElementById('side'),q=document.getElementById('q');
+let filt="all",sel=null;
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=`<button data-f="all" aria-pressed="true">All essays</button>`+P.map(p=>`<button data-f="${p.id}" aria-pressed="false"><i style="background:${p.c}"></i>${esc(p.t)}</button>`).join('');
+const hl=t=>{const v=q.value.trim();if(!v)return esc(t);const re=new RegExp('('+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');return esc(t).replace(re,'<mark>$1</mark>')};
+const KEY="lambert-words:";
+const load=id=>{try{return localStorage.getItem(KEY+id)||""}catch(e){return ""}};
+const save=(id,v)=>{try{localStorage.setItem(KEY+id,v);return true}catch(e){return false}};
+const words=(n,p)=>`<h3>His words</h3><a class="src" href="${p.u}" target="_blank" rel="noopener">Read his words in the original ↗</a><textarea id="hw" data-k="${n.id}" aria-label="His words for this topic" placeholder="Paste the passages from the essay that belong to this topic">${esc(load(n.id))}</textarea><div class="cred">Source: Nathan Lambert, “${esc(p.t)}”, ${esc(p.d)}</div><div class="saved" id="hws"></div>`;
+side.addEventListener('input',e=>{if(e.target.id!=='hw')return;const ok=save(e.target.dataset.k,e.target.value);document.getElementById('hws').textContent=ok?'Saved in this browser':'Could not save in this browser';});
+function show(n){
+ sel=n;
+ if(n.kind==="root"){
+  side.innerHTML=`<div class="crumb">Start here</div><h2>Nathan Lambert</h2><div class="meta">Researcher at Ai2 and author of Interconnects. Ten pieces mapped, ${nodes.length-11} topic nodes.</div><ul><li>Pick an essay below or a coloured hub on the graph</li><li>Each essay keeps only its own notes; nothing is merged across essays</li><li>Search highlights matching nodes across the graph</li></ul><div class="kids">${P.map(p=>`<button data-id="${p.id}">${esc(p.t)}</button>`).join('')}</div>`;
+ } else if(n.kind==="hub"){
+  const p=n.p;
+  side.innerHTML=`<div class="crumb">Essay</div><h2 style="color:${p.c}">${esc(p.t)}</h2><div class="meta">${esc(p.d)} · <a href="${p.u}" target="_blank" rel="noopener">Open original</a></div><h3>Overview</h3><ul>${p.intro.map(b=>`<li>${hl(b)}</li>`).join('')}</ul><h3>Topics (${p.s.length})</h3><div class="kids">${p.s.map((s,i)=>`<button data-id="${p.id}-${i}">${esc(s.t)}</button>`).join('')}</div>${words(n,p)}`;
+ } else {
+  const p=n.p,s=n.s;
+  side.innerHTML=`<div class="crumb"><button data-id="${p.id}" style="all:unset;cursor:pointer;color:${p.c};font-weight:700">${esc(p.t)}</button></div><h2>${hl(s.t)}</h2>${s.r?`<div class="meta">${esc(s.r)}</div>`:`<div class="meta">${esc(p.d)}</div>`}<ul>${s.b.map(b=>`<li>${hl(b)}</li>`).join('')}</ul>${words(n,p)}<h3>More in this essay</h3><div class="kids">${p.s.map((x,i)=>x===s?'':`<button data-id="${p.id}-${i}">${esc(x.t)}</button>`).join('')}</div>`;
+ }
+ paint();
+}
+side.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){const n=byId.get(b.dataset.id);show(n);focusOn(n)}});
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(filt==="all"?root:byId.get(filt));setTimeout(fit,50)});
+
+// ---------- graph ----------
+const svg=d3.select('#g'),gz=svg.append('g');
+const L=gz.append('g').selectAll('line').data(links).join('line');
+const N=gz.append('g').selectAll('g').data(nodes).join('g').attr('class',d=>d.kind==="sec"?"":"hub");
+N.append('circle').attr('r',d=>d.r).attr('fill',d=>d.c);
+N.append('text').attr('dy',d=>d.r+14).attr('text-anchor','middle').text(d=>d.lab.length>34?d.lab.slice(0,32)+'…':d.lab);
+N.on('click',(e,d)=>{e.stopPropagation();show(d)});
+const sim=d3.forceSimulation(nodes)
+ .force('link',d3.forceLink(links).id(d=>d.id).distance(l=>l.source.kind==="root"?190:75).strength(.9))
+ .force('charge',d3.forceManyBody().strength(d=>d.kind==="sec"?-160:-700))
+ .force('collide',d3.forceCollide(d=>d.r+22))
+ .force('x',d3.forceX(0).strength(.03)).force('y',d3.forceY(0).strength(.03))
+ .on('tick',()=>{L.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);N.attr('transform',d=>`translate(${d.x},${d.y})`)});
+N.call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.2).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+const zm=d3.zoom().scaleExtent([.15,4]).on('zoom',e=>gz.attr('transform',e.transform));
+svg.call(zm);
+function vis(n){return filt==="all"||n.kind==="root"||(n.p&&n.p.id===filt)}
+function match(n){const v=q.value.trim().toLowerCase();if(!v)return true;const txt=(n.lab+' '+(n.s?n.s.b.join(' ')+(n.s.r||''):'')+(n.kind==="hub"?n.p.intro.join(' '):'')+' '+load(n.id)).toLowerCase();return txt.includes(v)}
+function paint(){
+ N.classed('dim',d=>!vis(d)||!match(d)).classed('sel',d=>d===sel).style('display',d=>vis(d)?null:'none');
+ L.style('display',d=>vis(d.source)&&vis(d.target)?null:'none').classed('dim',d=>q.value.trim()&&!(match(d.source)&&match(d.target)));
+}
+function fit(){
+ const el=svg.node(),w=el.clientWidth,h=el.clientHeight,vs=nodes.filter(vis);
+ if(!vs.length||!w)return;
+ const xs=vs.map(n=>n.x),ys=vs.map(n=>n.y),x0=Math.min(...xs)-80,x1=Math.max(...xs)+80,y0=Math.min(...ys)-60,y1=Math.max(...ys)+60;
+ const k=Math.min(2,.95*Math.min(w/(x1-x0),h/(y1-y0)));
+ svg.transition().duration(500).call(zm.transform,d3.zoomIdentity.translate(w/2-k*(x0+x1)/2,h/2-k*(y0+y1)/2).scale(k));
+}
+function focusOn(n){const el=svg.node(),w=el.clientWidth,h=el.clientHeight;svg.transition().duration(500).call(zm.transform,d3.zoomIdentity.translate(w/2-1.3*n.x,h/2-1.3*n.y).scale(1.3))}
+document.getElementById('zi').onclick=()=>svg.transition().call(zm.scaleBy,1.3);
+document.getElementById('zo').onclick=()=>svg.transition().call(zm.scaleBy,1/1.3);
+document.getElementById('zr').onclick=fit;
+q.addEventListener('input',()=>{show(sel||root)});
+sim.on('end.fit',()=>{fit();sim.on('end.fit',null)});
+for(let i=0;i<120;i++)sim.tick();
+show(root);fit();
+}
+</script>
+</body>
+</html>
